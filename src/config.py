@@ -24,8 +24,12 @@ class S3ClientSettings(BaseModel):
 
 class IcebergSettings(BaseModel):
     catalog_type: str = "rest"
-    nessie_uri: str = "http://localhost:19120/api/v2"
+    nessie_uri: str = "http://localhost:19120/iceberg"
     warehouse_path: str = "s3://iceberg-warehouse/"
+
+    @property
+    def warehouse_bucket(self) -> str:
+        return self.warehouse_path.removeprefix("s3://").rstrip("/")
 
 
 class Settings(BaseSettings):
