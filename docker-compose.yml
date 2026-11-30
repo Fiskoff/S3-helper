@@ -1,0 +1,11 @@
+version: '3.8'
+
+services:
+  nessie:
+    image: projectnessie/nessie:latest
+    container_name: nessie-server
+    ports:
+      - "19120:19120"
+    environment:
+      - QUARKUS_PROFILE=dev
+    restart: unless-stopped

@@ -22,9 +22,16 @@ class S3ClientSettings(BaseModel):
     retry_mode: str = "standard"
 
 
+class IcebergSettings(BaseModel):
+    catalog_type: str = "rest"
+    nessie_uri: str = "http://localhost:19120/api/v2"
+    warehouse_path: str = "s3://iceberg-warehouse/"
+
+
 class Settings(BaseSettings):
     minio: S3ConnectionSettings
     minio_client: S3ClientSettings = S3ClientSettings()
+    iceberg: IcebergSettings = IcebergSettings()
 
     model_config = SettingsConfigDict(
         env_file=ENV_FILE,
