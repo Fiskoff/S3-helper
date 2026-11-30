@@ -1,6 +1,32 @@
 from client_factory import create_s3_client
 from config import settings
+from logger import get_logger, setup_logger
 from storage_service import StorageService
+
+setup_logger()
+logger = get_logger("main")
+
+
+def test_work_s3(minio_service: StorageService) -> None:
+    minio_service.upload_file(b"Hello, World!", "greetings/hello.txt")
+    logger.info("Файл загружен")
+
+    files = minio_service.list_files()
+    logger.info(f"Файлы в бакете: {files}")
+
+    content = minio_service.download_file("greetings/hello.txt")
+    logger.info(f"Скачанный контент: {content}")
+
+    missing = minio_service.download_file("no-such-file.txt")
+    logger.info(f"Несуществующий файл вернул: {missing}")
+
+    url = minio_service.generate_download_url("greetings/hello.txt")
+    logger.info(f"Presigned URL: {url}")
+
+    minio_service.delete_file("greetings/hello.txt")
+
+    files = minio_service.list_files()
+    logger.info(f"Файлы в бакете: {files}")
 
 
 def main():
@@ -13,21 +39,6 @@ def main():
     )
 
     minio_service.ensure_bucket_exists()
-
-    minio_service.upload_file(b"Hello, World!", "greetings/hello.txt")
-    print("Файл загружен")
-
-    files = minio_service.list_files()
-    print(f"Файлы в бакете: {files}")
-
-    content = minio_service.download_file("greetings/hello.txt")
-    print(f"Скачанный контент: {content}")
-
-    missing = minio_service.download_file("no-such-file.txt")
-    print(f"Несуществующий файл вернул: {missing}")
-
-    url = minio_service.generate_download_url("greetings/hello.txt")
-    print(f"Presigned URL: {url}")
 
 
 if __name__ == "__main__":
