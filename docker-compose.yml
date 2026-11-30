@@ -1,11 +1,23 @@
-version: '3.8'
-
 services:
   nessie:
-    image: projectnessie/nessie:latest
+    image: ghcr.io/projectnessie/nessie:0.110.1
     container_name: nessie-server
     ports:
       - "19120:19120"
+      - "9000:9000"
     environment:
-      - QUARKUS_PROFILE=dev
+      JAVA_OPTS_APPEND: >-
+        -Dnessie.catalog.default-warehouse=warehouse
+        -Dnessie.catalog.warehouses.warehouse.location=s3://iceberg-warehouse/
+        -Dnessie.catalog.service.s3.default-options.endpoint=http://host.docker.internal:5000
+        -Dnessie.catalog.service.s3.default-options.external-endpoint=http://localhost:5000
+        -Dnessie.catalog.service.s3.default-options.path-style-access=true
+        -Dnessie.catalog.service.s3.default-options.region=us-east-1
+        -Dnessie.catalog.service.s3.default-options.auth-type=STATIC
+        -Dnessie.catalog.service.s3.default-options.access-key=urn:nessie-secret:quarkus:s3creds
+        -Ds3creds.name=testing
+        -Ds3creds.secret=testing
+        -Dnessie.catalog.service.s3.default-options.request-signing-enabled=false
+        -Dnessie.catalog.service.s3.default-options.table-config-overrides.py-io-impl=pyiceberg.io.pyarrow.PyArrowFileIO
+        -Dquarkus.otel.sdk.disabled=true
     restart: unless-stopped
